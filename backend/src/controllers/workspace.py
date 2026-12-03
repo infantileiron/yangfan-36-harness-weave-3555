@@ -27,3 +27,18 @@ def run_details(run_id):
         review = reviews.lookup(db, run_id)
         result["review"] = review_view(review) if review else None
         return result
+
+
+def outage_details(run_id):
+    with Session() as db:
+        run = runs.require(db, run_id)
+        if run.status != "succeeded" or run.result is None:
+            return {"run_id": run.id, "status": run.status, "outage": None}
+        return {
+            "run_id": run.id,
+            "status": run.status,
+            "parameter": run.parameter,
+            "publish_ready": run.result.get("publish_ready", True),
+            "outage": run.result.get("outage"),
+            "retests": run.result.get("retests", []),
+        }

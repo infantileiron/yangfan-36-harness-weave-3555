@@ -24,6 +24,8 @@ def sign(run_id, body, reviewer):
         run = runs.require(db, run_id)
         if run.status != Stage.SUCCEEDED.value:
             raise HTTPException(409, "计算成功后才能签审。")
+        if run.result and run.result.get("publish_ready") is False:
+            raise HTTPException(409, "缺项样片的风险与复测去向尚未齐备，暂不能发布返穿单结果。")
         if lookup(db, run_id) is not None:
             raise HTTPException(409, "此计算单已有交接决定。")
         valid = {row["sample_id"] for row in run.result["rows"]}

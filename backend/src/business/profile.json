@@ -66,7 +66,8 @@
       "type": "number",
       "min": 0,
       "max": 12,
-      "optional": false
+      "optional": true,
+      "missing_note": "量具断讯时待处理样片可留空，实测值照录；训练/校准/留出批必须齐全。"
     },
     {
       "key": "opening",
@@ -74,7 +75,8 @@
       "type": "number",
       "min": 1,
       "max": 25,
-      "optional": false
+      "optional": true,
+      "missing_note": "量具断讯时待处理样片可留空，实测值照录；训练/校准/留出批必须齐全。"
     },
     {
       "key": "repeat",
@@ -82,7 +84,8 @@
       "type": "number",
       "min": 1,
       "max": 30,
-      "optional": false
+      "optional": true,
+      "missing_note": "量具断讯时待处理样片可留空，实测值照录；训练/校准/留出批必须齐全。"
     },
     {
       "key": "fault",
@@ -118,8 +121,31 @@
     {
       "key": "decision",
       "label": "复穿动作"
+    },
+    {
+      "key": "missing_readings",
+      "label": "断讯缺项读数"
+    },
+    {
+      "key": "retest_destination",
+      "label": "复测去向"
     }
   ],
+  "outage": {
+    "rule_version": "outage-mask-v1",
+    "title": "量具断讯缺项处理",
+    "missing_fields": ["tension", "opening", "repeat"],
+    "input_rule": "量具断讯时待复穿样片缺的读数留空，实测值照录；训练、校准、留出批读数必须齐全。",
+    "validation_rule": "每种缺项组合按同台独立留出样遮掉对应读数验证，且该台留出样两类真值齐全。",
+    "gate": "按本单概率线，遮项漏判数不多于同批齐测漏判数，该组缺项样片才计算校准风险。",
+    "fail_decision": "缺项复测",
+    "pass_decisions": ["当班复穿", "候补复穿", "保留织样"],
+    "retest_destination": "量具复测台",
+    "retest_takes_seat": false,
+    "resume_rule": "验证组按数据版本、概率线与规则版本留痕，中断续跑复用已验完的组。",
+    "idempotent_rule": "同批同条件重跑复用缺项验证结论与复测去向，不重复派复测。",
+    "publish_rule": "每组缺项样片都有校准风险或复测去向时，返穿单结果才可发布。"
+  },
   "chart": {
     "key": "risk",
     "label": "校准风险"
